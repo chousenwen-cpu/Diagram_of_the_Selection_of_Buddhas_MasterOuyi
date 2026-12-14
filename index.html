@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>選佛圖</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:light dark;--bg:#eef1ee;--card:#fff;--ink:#1d2a2a;--sub:#5b6b69;--seal:#9c2f23;--gold:#b88a2e}
+@media(prefers-color-scheme:dark){:root{--bg:#14201f;--card:#1d2c2b;--ink:#e8eeea;--sub:#9db0ac;--seal:#d9604f;--gold:#d9ae52}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","Songti TC",PMingLiU,serif;line-height:1.7}
+main{max-width:30rem;margin:auto;padding:1rem;text-align:center}
+h1{font-size:2.4rem;margin:.3em 0;color:var(--seal)}
+.wheels{display:flex;gap:1rem;justify-content:center;margin:1rem}
+.wheels b{width:5.5rem;height:5.5rem;border-radius:50%;border:4px double var(--gold);background:var(--card);display:grid;place-items:center;font-size:2.8rem}
+button{font:inherit;font-size:1.1rem;border:1px solid var(--gold);border-radius:6px;background:var(--card);color:var(--ink);padding:.5rem 1.2rem;margin:.25rem;cursor:pointer}
+#roll{background:var(--seal);color:#fff;border-color:var(--seal);font-size:1.5rem;width:100%}
+button:disabled{opacity:.4}
+ol{text-align:left;padding-left:2rem;color:var(--sub)}
+a{color:var(--seal)}
+</style>
+</head>
+<body>
+<main>
+<p id="step"></p>
+<h1 id="pos">載入中</h1>
+<a id="text" target="_blank" rel="noopener"></a>
+<div class="wheels"><b id="a">南</b><b id="b">無</b></div>
+<p id="msg" aria-live="polite"></p>
+<button id="roll" disabled>擲輪</button>
+<button id="undo">退回一步</button><button id="reset">重新開始</button>
+<ol id="log" reversed></ol>
+<p><small>位次資料整理自<a href="https://learn-buddhamap.net/">選佛譜學習網</a>；原典為蕅益大師《選佛譜》。</small></p>
+</main>
+<script>
+const F="那謨阿彌陀佛", $=id=>document.getElementById(id), KEY="xuanfo";
+let data, hist=[];
+try{hist=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const here=()=>hist.length?hist[hist.length-1].to:"0";
+function render(msg=""){
+  const id=here(), n=data[id];
+  $("pos").textContent=n.name;
+  $("step").textContent=hist.length?`第 ${hist.length} 擲之後`:"請至誠稱念，然後擲輪";
+  $("text").textContent=id==="0"?"":"查詢譜文";
+  $("text").href=`https://learn-buddhamap.net/chap${id}.htm`;
+  $("msg").textContent=id==="699"?"圓滿菩提，本局完成。":msg;
+  $("roll").disabled=id==="699";
+  $("log").replaceChildren(...[...hist].reverse().map(h=>Object.assign(document.createElement("li"),{textContent:`${h.roll}　${h.label}`})));
+  try{localStorage.setItem(KEY,JSON.stringify(hist))}catch(e){}
+}
+$("roll").onclick=()=>{
+  const d=[0,0].map(()=>Math.random()*6|0);
+  $("a").textContent=F[d[0]]; $("b").textContent=F[d[1]];
+  const roll=[...d].sort().map(i=>F[i]).join(""), m=data[here()].moves[roll];
+  const to=m&&m.to&&data[m.to]?m.to:here();
+  const label=m?m.label:"不移動";
+  hist.push({roll,to,label});
+  render(`${roll}：${label}`);
+};
+$("undo").onclick=()=>{hist.pop();render()};
+let armed=false;
+$("reset").onclick=e=>{
+  if(!armed){armed=true;e.target.textContent="再按一次確認";setTimeout(()=>{armed=false;e.target.textContent="重新開始"},3000);return}
+  armed=false;e.target.textContent="重新開始";hist=[];render();
+};
+fetch("data.json").then(r=>r.json()).then(j=>{data=j;if(!data[here()])hist=[];render()})
+ .catch(()=>{$("pos").textContent="找不到 data.json";$("msg").textContent="請先執行 build_data.py，並透過網站伺服器開啟。"});
+</script>
+</body>
+</html>
