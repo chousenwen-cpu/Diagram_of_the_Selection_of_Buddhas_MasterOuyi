@@ -1,70 +1,127 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>選佛圖</title>
-<link rel="manifest" href="manifest.json">
-<style>
-:root{color-scheme:light dark;--bg:#eef1ee;--card:#fff;--ink:#1d2a2a;--sub:#5b6b69;--seal:#9c2f23;--gold:#b88a2e}
-@media(prefers-color-scheme:dark){:root{--bg:#14201f;--card:#1d2c2b;--ink:#e8eeea;--sub:#9db0ac;--seal:#d9604f;--gold:#d9ae52}}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","Songti TC",PMingLiU,serif;line-height:1.7}
-main{max-width:30rem;margin:auto;padding:1rem;text-align:center}
-h1{font-size:2.4rem;margin:.3em 0;color:var(--seal)}
-.wheels{display:flex;gap:1rem;justify-content:center;margin:1rem}
-.wheels b{width:5.5rem;height:5.5rem;border-radius:50%;border:4px double var(--gold);background:var(--card);display:grid;place-items:center;font-size:2.8rem}
-button{font:inherit;font-size:1.1rem;border:1px solid var(--gold);border-radius:6px;background:var(--card);color:var(--ink);padding:.5rem 1.2rem;margin:.25rem;cursor:pointer}
-#roll{background:var(--seal);color:#fff;border-color:var(--seal);font-size:1.5rem;width:100%}
-button:disabled{opacity:.4}
-ol{text-align:left;padding-left:2rem;color:var(--sub)}
-a{color:var(--seal)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c35">
+  <meta name="description" content="蕅益大師《選佛譜》的數位探索與擲輪體驗。">
+  <title>選佛譜・數位探索</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
 </head>
 <body>
-<main>
-<p id="step"></p>
-<h1 id="pos">載入中</h1>
-<a id="text" target="_blank" rel="noopener"></a>
-<div class="wheels"><b id="a">南</b><b id="b">無</b></div>
-<p id="msg" aria-live="polite"></p>
-<button id="roll" disabled>擲輪</button>
-<button id="undo">退回一步</button><button id="reset">重新開始</button>
-<ol id="log" reversed></ol>
-<p><small>位次資料整理自<a href="https://learn-buddhamap.net/">選佛譜學習網</a>；原典為蕅益大師《選佛譜》。</small></p>
-</main>
-<script>
-const F="那謨阿彌陀佛", $=id=>document.getElementById(id), KEY="xuanfo";
-let data, hist=[];
-try{hist=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
-const here=()=>hist.length?hist[hist.length-1].to:"0";
-function render(msg=""){
-  const id=here(), n=data[id];
-  $("pos").textContent=n.name;
-  $("step").textContent=hist.length?`第 ${hist.length} 擲之後`:"請至誠稱念，然後擲輪";
-  $("text").textContent=id==="0"?"":"查詢譜文";
-  $("text").href=`https://learn-buddhamap.net/chap${id}.htm`;
-  $("msg").textContent=id==="699"?"圓滿菩提，本局完成。":msg;
-  $("roll").disabled=id==="699";
-  $("log").replaceChildren(...[...hist].reverse().map(h=>Object.assign(document.createElement("li"),{textContent:`${h.roll}　${h.label}`})));
-  try{localStorage.setItem(KEY,JSON.stringify(hist))}catch(e){}
-}
-$("roll").onclick=()=>{
-  const d=[0,0].map(()=>Math.random()*6|0);
-  $("a").textContent=F[d[0]]; $("b").textContent=F[d[1]];
-  const roll=[...d].sort().map(i=>F[i]).join(""), m=data[here()].moves[roll];
-  const to=m&&m.to&&data[m.to]?m.to:here();
-  const label=m?m.label:"不移動";
-  hist.push({roll,to,label});
-  render(`${roll}：${label}`);
-};
-$("undo").onclick=()=>{hist.pop();render()};
-let armed=false;
-$("reset").onclick=e=>{
-  if(!armed){armed=true;e.target.textContent="再按一次確認";setTimeout(()=>{armed=false;e.target.textContent="重新開始"},3000);return}
-  armed=false;e.target.textContent="重新開始";hist=[];render();
-};
-fetch("data.json").then(r=>r.json()).then(j=>{data=j;if(!data[here()])hist=[];render()})
- .catch(()=>{$("pos").textContent="找不到 data.json";$("msg").textContent="請先執行 build_data.py，並透過網站伺服器開啟。"});
-</script>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="選佛譜首頁">
+      <span class="brand-mark" aria-hidden="true">佛</span>
+      <span><strong>選佛譜</strong><small>蕅益大師・數位探索</small></span>
+    </a>
+    <nav aria-label="主要導覽">
+      <a class="nav-link active" href="#practice">擲輪體驗</a>
+      <a class="nav-link" href="#explore">位次索引</a>
+    </nav>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> A DIGITAL EDITION</p>
+      <h1 id="page-title">循位次而行，<em>隨因緣而觀。</em></h1>
+      <p class="intro-copy">以清楚、安定的方式，探索蕅益大師《選佛譜》的修行位次。</p>
+    </section>
+
+    <section id="practice" class="practice-section" aria-labelledby="practice-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">01 / PRACTICE</p>
+          <h2 id="practice-title">擲輪體驗</h2>
+        </div>
+        <span class="section-note">目前位次 · <span id="step-count">第 0 擲</span></span>
+      </div>
+
+      <div class="practice-grid">
+        <article class="position-card">
+          <div class="position-card-top">
+            <span class="status-pill"><span></span> 此刻位次</span>
+            <span class="position-number" id="position-id">位次 0</span>
+          </div>
+          <p class="position-category" id="position-category">發始因地</p>
+          <h3 id="position-name">載入位次資料…</h3>
+          <a id="position-source" class="text-link" target="_blank" rel="noopener noreferrer" hidden>閱讀原譜 <span aria-hidden="true">↗</span></a>
+
+          <div class="dice-area" aria-label="擲輪結果">
+            <div class="dice" id="die-a" aria-label="第一輪">南</div>
+            <span class="dice-divider" aria-hidden="true">·</span>
+            <div class="dice" id="die-b" aria-label="第二輪">無</div>
+          </div>
+          <p id="roll-message" class="roll-message" aria-live="polite">靜心片刻，再擲輪開始。</p>
+          <button id="roll-button" class="button button-primary" type="button" disabled>
+            <span aria-hidden="true">✦</span> 擲輪
+          </button>
+          <div class="button-row">
+            <button id="undo-button" class="button button-quiet" type="button" disabled>退回一步</button>
+            <button id="reset-button" class="button button-quiet" type="button">重新開始</button>
+          </div>
+        </article>
+
+        <aside class="history-card" aria-labelledby="history-title">
+          <div class="history-heading">
+            <div>
+              <p class="eyebrow">YOUR JOURNEY</p>
+              <h3 id="history-title">行履記錄</h3>
+            </div>
+            <span id="history-count" class="history-count">0</span>
+          </div>
+          <p id="history-empty" class="history-empty">每一次擲輪，都會記錄在這裡。</p>
+          <ol id="history-list" class="history-list" reversed></ol>
+          <p class="history-footnote">記錄只保存在這部裝置。</p>
+        </aside>
+      </div>
+      <p class="data-notice"><span aria-hidden="true">ⓘ</span> 位次索引共 <strong id="position-total">—</strong> 項；現有資料僅包含 <strong id="move-total">—</strong> 條擲輪對應。遇到尚未整理的對應時，會留在原位並清楚提示。</p>
+    </section>
+
+    <section id="explore" class="explore-section" aria-labelledby="explore-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">02 / INDEX</p>
+          <h2 id="explore-title">位次索引</h2>
+        </div>
+        <span class="section-note">搜尋或依門類瀏覽</span>
+      </div>
+
+      <div class="explore-layout">
+        <div class="index-panel">
+          <div class="filter-row">
+            <label class="search-field">
+              <span class="sr-only">搜尋位次名稱或編號</span>
+              <span aria-hidden="true">⌕</span>
+              <input id="search-input" type="search" placeholder="搜尋位次名稱或編號" autocomplete="off">
+            </label>
+            <label class="sr-only" for="category-filter">依門類篩選</label>
+            <select id="category-filter">
+              <option value="">所有門類</option>
+            </select>
+          </div>
+          <p id="result-count" class="result-count" aria-live="polite">載入位次索引…</p>
+          <div id="position-results" class="position-results"></div>
+          <p id="no-results" class="no-results" hidden>找不到符合條件的位次，試試其他關鍵字。</p>
+        </div>
+
+        <aside id="detail-panel" class="detail-panel" aria-live="polite">
+          <span class="detail-seal" aria-hidden="true">譜</span>
+          <p class="eyebrow">POSITION DETAIL</p>
+          <h3 id="detail-name">選擇一個位次</h3>
+          <p id="detail-category" class="detail-category">從左側索引點選位次，查看門類與編號。</p>
+          <p id="detail-id" class="detail-id"></p>
+          <a id="detail-source" class="button button-outline" target="_blank" rel="noopener noreferrer" hidden>前往原譜閱讀 <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>位次資料整理自 <a href="https://learn-buddhamap.net/" target="_blank" rel="noopener noreferrer">選佛譜學習網</a>；原典為蕅益大師《選佛譜》。</p>
+      <p>本工具供閱讀與探索參考，並非修學指引。</p>
+    </footer>
+  </main>
 </body>
 </html>

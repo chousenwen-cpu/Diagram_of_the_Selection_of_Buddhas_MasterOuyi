@@ -1,1 +1,19 @@
-{"name":"選佛圖","short_name":"選佛圖","start_url":".","display":"standalone","background_color":"#14201f","theme_color":"#9c2f23"}
+{
+  "name": "選佛譜・數位探索",
+  "short_name": "選佛譜",
+  "description": "蕅益大師《選佛譜》的數位探索與擲輪體驗。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ed",
+  "theme_color": "#183c35",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
