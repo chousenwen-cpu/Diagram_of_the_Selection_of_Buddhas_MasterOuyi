@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>選佛圖</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#9c2f23">
 <style>
 :root{color-scheme:light dark;--bg:#eef1ee;--card:#fff;--ink:#1d2a2a;--sub:#5b6b69;--seal:#9c2f23;--gold:#b88a2e}
 @media(prefers-color-scheme:dark){:root{--bg:#14201f;--card:#1d2c2b;--ink:#e8eeea;--sub:#9db0ac;--seal:#d9604f;--gold:#d9ae52}}
@@ -16,6 +18,9 @@ h1{font-size:2.4rem;margin:.3em 0;color:var(--seal)}
 button{font:inherit;font-size:1.1rem;border:1px solid var(--gold);border-radius:6px;background:var(--card);color:var(--ink);padding:.5rem 1.2rem;margin:.25rem;cursor:pointer}
 #roll{background:var(--seal);color:#fff;border-color:var(--seal);font-size:1.5rem;width:100%}
 button:disabled{opacity:.4}
+.spin{animation:s .5s}@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+button:focus-visible{outline:3px solid var(--gold)}
 ol{text-align:left;padding-left:2rem;color:var(--sub)}
 a{color:var(--seal)}
 </style>
@@ -44,16 +49,17 @@ function render(msg=""){
   $("text").textContent=id==="0"?"":"查詢譜文";
   $("text").href=`https://learn-buddhamap.net/chap${id}.htm`;
   $("msg").textContent=id==="699"?"圓滿菩提，本局完成。":msg;
-  $("roll").disabled=id==="699";
+  $("roll").disabled=id==="699"||Object.values(data).reduce((s,p)=>s+Object.keys(p.moves).length,0)<2000;
   $("log").replaceChildren(...[...hist].reverse().map(h=>Object.assign(document.createElement("li"),{textContent:`${h.roll}　${h.label}`})));
   try{localStorage.setItem(KEY,JSON.stringify(hist))}catch(e){}
 }
 $("roll").onclick=()=>{
   const d=[0,0].map(()=>Math.random()*6|0);
   $("a").textContent=F[d[0]]; $("b").textContent=F[d[1]];
+  for(const w of ["a","b"]){$(w).classList.remove("spin");void $(w).offsetWidth;$(w).classList.add("spin")}
   const roll=[...d].sort().map(i=>F[i]).join(""), m=data[here()].moves[roll];
   const to=m&&m.to&&data[m.to]?m.to:here();
-  const label=m?m.label:"不移動";
+  const label=!m||m.label==="(+1)"?"原位不動，繼續擲":m.label;
   hist.push({roll,to,label});
   render(`${roll}：${label}`);
 };
@@ -63,8 +69,10 @@ $("reset").onclick=e=>{
   if(!armed){armed=true;e.target.textContent="再按一次確認";setTimeout(()=>{armed=false;e.target.textContent="重新開始"},3000);return}
   armed=false;e.target.textContent="重新開始";hist=[];render();
 };
-fetch("data.json").then(r=>r.json()).then(j=>{data=j;if(!data[here()])hist=[];render()})
+fetch("data.json").then(r=>r.json()).then(j=>{data=j;if(!data[here()])hist=[];render();
+  if(Object.values(data).reduce((s,p)=>s+Object.keys(p.moves).length,0)<2000){$("roll").disabled=true;$("step").textContent="資料不完整，暫時不能擲輪，請重新產生 data.json"}})
  .catch(()=>{$("pos").textContent="找不到 data.json";$("msg").textContent="請先執行 build_data.py，並透過網站伺服器開啟。"});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>

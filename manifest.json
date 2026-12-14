@@ -1,1 +1,1 @@
-{"name":"選佛圖","short_name":"選佛圖","start_url":".","display":"standalone","background_color":"#14201f","theme_color":"#9c2f23"}
+{"name":"選佛圖","short_name":"選佛圖","start_url":".","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}],"display":"standalone","background_color":"#14201f","theme_color":"#9c2f23"}
